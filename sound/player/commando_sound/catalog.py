@@ -1,0 +1,55 @@
+"""Sound commands of Commando's sound program (cm02.9f), with Mike Archer's
+main-CPU labels from commented_commando.asm and what each one turned out to be."""
+
+# kind: 'sfx' (SSG effect), 'music' (FM tune), 'stop', 'game' (sequence the game sends)
+# (code(s), kind, label, description, info)
+CATALOG = [
+    ([0x20, 0x21], "game", "Game start",            "what SFX_INTRO sends: start jingle $20, then $21 underneath it", "layer 3 over layer 1"),
+    ([0x22, 0x21], "game", "Next area",             "SFX_INTRO_ON: short jingle $22, then $21",                      "layer 2 over layer 1"),
+    ([0x2D, 0x00, 0x0E, 0x2B], "game", "Player death", "stop music and effects, then play the death cue", "main CPU $8A42"),
+    ([0x20], "music", "SFX_INTRO",       "start jingle",                                   "layer 3, 9.7s"),
+    ([0x21], "music", "SFX_GAMELOOP",    "main in-game theme",                             "layer 1, 29.0s loop"),
+    ([0x22], "music", "SFX_INTRO_ON",    "short jingle, continuing to the next area",      "layer 2, 3.2s"),
+    ([0x23], "music", "SFX_RUMBLE",      "end-of-area gate battle",                        "layer 2, 6.4s loop"),
+    ([0x24], "music", "SFX_MISSION2",    "in-game theme 2",                                "layer 2, 14.9s loop"),
+    ([0x25], "music", "SFX_CLEARED",     "area cleared",                                   "layer 3, 9.1s"),
+    ([0x26], "music", "SFX_HIGHSCORE",   "16s one-shot (Mike's list: area 4 heli ride)",   "layer 3, 16.1s"),
+    ([0x27], "music", "SFX_GAMEOVER",    "game over",                                      "layer 2, 6.8s"),
+    ([0x28], "music", "SFX_INTOHIGH",    "high score name entry",                          "layer 1, 38.6s loop"),
+    ([0x29], "music", "SFX_TOPSCORE",    "top score jingle",                               "layer 2, 9.9s"),
+    ([0x2A], "music", "SFX_AFTERHIGH",   "after name entry jingle",                        "layer 2, 5.9s"),
+    ([0x2B], "music", "SFX_KILLED",      "player killed (the theme resumes after it)",     "layer 3, 2.0s"),
+    ([0x2C], "music", "SFX_AREA4PLUS",   "later areas theme: intro then $24's music",      "layer 2, loop"),
+    ([0x02], "sfx", "SFX_MORTAR",        "mortar launcher",                                "slot $4620, 0.58s"),
+    ([0x03], "sfx", "SFX_BLEEP",         "Joe fires / text printer",                 "slot $4520, 0.10s"),
+    ([0x04], "sfx", "SFX_BULLET",        "enemy rifle",                                       "slot $4600, 0.61s"),
+    ([0x05], "sfx", "SFX_BULLET_HIT",    "bullet hits object",                             "slot $4500, 0.10s"),
+    ([0x06], "sfx", "SFX_GRENADE",       "launch grenade",                                 "slot $4500, 0.74s"),
+    ([0x07], "sfx", "SFX_EXPLODE",       "explosion",                                      "slot $4520, 0.64s"),
+    ([0x08], "sfx", "SFX_EXPLODE_VEHICLE", "vehicle destroyed",                            "slot $4640, 0.83s"),
+    ([0x09], "sfx", "SFX_EXPLODE_HUT",   "concrete hut hit",                               "slot $4640, 1.15s"),
+    ([0x0A], "sfx", "SFX_CLUSTER",       "long explosion cluster",                         "slot $4640, 3.70s"),
+    ([0x0B], "sfx", "SFX_VEHICLE",       "vehicle coming down",                            "slot $4660, 3.83s"),
+    ([0x0C], "sfx", "(unused $0C)",      "never played: loops until stopped ($0E)",        "slot $4660, loop"),
+    ([0x0D], "sfx", "SFX_BIKER_OFF",     "motorbike drives away",                          "slot $4660, 2.09s"),
+    ([0x0F], "sfx", "SFX_HELI_ARRIVE",   "helicopter arrives",                             "slot $4560, 4.94s"),
+    ([0x10], "sfx", "SFX_HELI_LAND",     "helicopter landing, loops until $17/$19",        "slot $4560, loop"),
+    ([0x11], "sfx", "SFX_HELI_LIFT",     "helicopter lifts off",                           "slot $4560, 4.72s"),
+    ([0x12], "sfx", "SFX_HELI_RIDE",     "helicopter ride, loops until $17/$19",           "slot $4560, loop"),
+    ([0x14], "sfx", "SFX_KILL",          "enemy killed",                                   "slot $4640, 0.46s"),
+    ([0x15], "sfx", "SFX_SIREN",         "alarm siren, loops until $16",                   "slot $4540, loop"),
+    ([0x18], "sfx", "SFX_AMMO",          "pickup collected",                               "slot $4560, 0.36s"),
+    ([0x1A], "sfx", "SFX_CREDIT",        "coin inserted",                                  "slot $4560, 0.75s"),
+    ([0x1B], "sfx", "SFX_EXTRALIFE",     "extra life",                                     "slot $4560, 0.74s"),
+    ([0x00], "stop", "SFX_STOP_SFX",     "stop all effects",                               "all SFX slots"),
+    ([0x2D], "stop", "SFX_STOP_MUS",     "stop all music",                                 "all music layers"),
+    ([0x0E], "stop", "SFX_FLUSH",        "stopper: silences slot $4660 (vehicle/biker/$0C)", "slot $4660"),
+    ([0x16], "stop", "SFX_STOP_SIREN",   "stopper: silences the siren slot",               "slot $4540"),
+    ([0x19], "stop", "SFX_FLUSH1",       "stopper: silences slot $4560 (heli/credit/1UP)", "slot $4560"),
+    ([0x01], "stop", "($01)",            "stopper: silences slot $4620 (mortar)",          "slot $4620"),
+    ([0x13], "stop", "($13)",            "stopper: silences slot $4660",                   "slot $4660"),
+    ([0x17], "stop", "($17)",            "stopper: silences slot $4560",                   "slot $4560"),
+]
+
+# how long to render for the WAV export of each kind (seconds)
+EXPORT_SECONDS = {"sfx": 6, "stop": 1, "music": 45, "game": 45}

@@ -2,6 +2,8 @@
 
 **Capcom · 1985 · Arcade World set · Main Z80 disassembly**
 
+[Sound Z80 listing](sound/commented_commando_sound.asm) · [Inside the sound board](sound/README.md) · [Python sound player](sound/player/README.md)
+
 The first four map bytes of Area 1 are `0E 0F 1A 20`. They describe a strip of ground 256 pixels wide and 64 pixels deep. Another 124 bytes take you all the way to the fortress.
 
 Where are the palms that bend under the helicopter? Where is the soldier behind the first rock? And if you stop scrolling, why do the men keep coming?
@@ -135,7 +137,7 @@ At `$936F` the game searches six 32-byte records beginning at `$E200`. A full po
 
 * **Muzzle position.** At `$939B`, adding 7 and taking the upper nibble selects one of 16 signed X/Y pairs at `$93DD`. The shot starts at the drawn gun barrel.
 * **Flight.** At `$93C1` the original heading goes through the shared movement routine with speed index `$0D`. The caller doubles both components. An axial shot therefore advances `2 × $029A / 256`, or about 5.20 pixels per update.
-* **Range and sound.** The shot-length field starts at `$13` (19). The successful path jumps to `$8647` for sound command `$03`. The text printer at `$0E84` uses the same entry. Enemy rifles use `$04`.
+* **Range and sound.** The shot-length field starts at `$13` (19). The successful path jumps to `$8647` for sound command `$03`. The text printer at `$0E84` uses the same entry. Enemy rifles use `$04`. [Follow Joe’s shot through both CPUs](sound/README.md#follow-a-shot-across-the-board).
 
 **One tap can ask for two shots.** When the request counter is empty, the path at `$9350` sets it to two. The first attempt is due immediately and the next four updates later. At `$9368` the code consumes a request even if the slot search failed. Watch `$E089` while firing into a wall to separate requests from live bullets.
 
