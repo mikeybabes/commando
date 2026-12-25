@@ -17,7 +17,7 @@ Use a fresh Python environment with pygame-ce and Numba for live playback. The f
 
 ## What changed in this edition
 
-Claude’s original player supplies the front end, driver interpreter and chip emulation. This edition uses the Python game’s SDL audio feed. It primes the FM code before starting playback, queues three frames and carries surplus samples into the next request. Each board frame lasts about 17 ms. The original player queued several six-frame chunks, so a keypress could take several hundred milliseconds to reach the speakers.
+This edition uses the Python game’s SDL audio feed. It primes the FM code before starting playback, queues three frames and carries surplus samples into the next request. Each board frame lasts about 17 ms. The original player queued several six-frame chunks, so a keypress could take several hundred milliseconds to reach the speakers.
 
 Try **Player death** to send the four commands at main CPU `$8A42`. Compare that with **SFX_KILLED** alone over a running theme. The latter lets the theme resume. The labels for Joe’s shot and the enemy rifle now identify who fired. Closing the player waits for an active WAV export to finish.
 
